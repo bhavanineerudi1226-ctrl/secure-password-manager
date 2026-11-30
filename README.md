@@ -1,41 +1,42 @@
 # Secure Password Management System
 
-## Overview
-A password-management project designed around encrypted credential storage, SQL-backed operations, two-factor authentication (2FA), and activity monitoring.
+A local-first password vault demo featuring a master account, authenticator-app two-factor verification, AES-256-GCM encryption for saved secrets, and SQLite/SQLAlchemy persistence.
 
-## Technologies
-Python · SQL · AES Encryption · Two-Factor Authentication
+## Features
+- Registration and password-hash-based login
+- TOTP two-factor authentication using an authenticator app
+- Encrypted saved credentials using AES-GCM
+- Per-user vault entries and delete action
+- SQLAlchemy database models; SQLite by default
 
-## Main Components
-- Add, retrieve, and manage credential records.
-- AES encryption for stored sensitive values.
-- Login validation and a second authentication factor.
-- SQL-based persistence.
-- Audit events for relevant user actions.
+## Tech stack
+Python, Flask, SQLAlchemy, SQLite (optional SQL Server), AES-GCM, PyOTP/TOTP, HTML/CSS.
 
-## Workflow
-1. The user authenticates to the application.
-2. The application verifies the required authentication factors.
-3. Credential operations are authorized.
-4. Sensitive values are encrypted before storage and decrypted only when permitted.
-5. Relevant actions are recorded in the audit log.
+## Run locally
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+Set secrets before running. PowerShell:
+```powershell
+$env:SECRET_KEY="replace-this-with-a-long-random-secret"
+$env:VAULT_KEY="replace-this-with-a-different-long-random-secret"
+python app.py
+```
+macOS/Linux:
+```bash
+export SECRET_KEY="replace-this-with-a-long-random-secret"
+export VAULT_KEY="replace-this-with-a-different-long-random-secret"
+python app.py
+```
+Open http://127.0.0.1:5000. Create an account, add the displayed TOTP secret to an authenticator app, activate 2FA, and then save test credentials.
 
-## Suggested Repository Layout
-```text
-app/             # Application logic
-auth/            # Authentication and 2FA components
-crypto/          # Encryption/decryption utilities
-database/        # SQL schema and data-access code
-tests/           # Automated tests, if available
-requirements.txt
-README.md
+## Tests
+```bash
+pytest
 ```
 
-## Setup
-Add your actual dependency list, database configuration, initialization commands, and application startup command. Store encryption keys and 2FA secrets outside source control; never commit real credentials, recovery codes, or `.env` files.
-
-## Security Notes
-Use a vetted cryptographic library and authenticated encryption where appropriate. Use password hashing for login passwords, securely manage encryption keys, and protect 2FA secrets and recovery codes.
-
-## Testing
-Document encryption/decryption, login, 2FA, access-control, database, and audit-log tests actually performed. Confirm the AES mode, key storage method, and 2FA mechanism from your implementation.
+## Important security limitations
+This is an educational portfolio project, not a production password manager. The TOTP secret is shown as text during enrollment rather than a QR code. The vault encryption key is supplied by the server environment, not derived from the user's master password; the server can decrypt vault entries. Do not store real passwords in this demo. A production system needs a reviewed key-derivation design, secure key storage, CSRF protection, HTTPS, rate limiting, backup/recovery, audit logging, and independent security review.
